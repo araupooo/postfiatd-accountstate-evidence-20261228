@@ -1,0 +1,28 @@
+Clean-copy reproduction (synthetic harness; does not execute postfiatd)
+Pinned upstream commit: 0085a1ff885d6a446369cf73a4430f75af22be55
+
+$ cp -r pack-accountstate clone-accountstate && cd clone-accountstate
+$ python3 evidence/2026-12-27-accountstate/harness/model.py > /tmp/clone-harness.log
+harness_exit=0
+SUMMARY passed=56 total=56 synthetic=true executes_postfiatd=false
+TIP_SHA256=0c1b14b2fdb30c8cdd9d146d9260c7829683b74f5128eddc1979e8aafd2032c0
+$ diff evidence/2026-12-27-accountstate/logs/harness.log /tmp/clone-harness.log
+BYTE_IDENTICAL
+21daaa1cb33d6c08700e2455c8f762c52e38f63aaac54fcab5d1b15e4038b747  evidence/2026-12-27-accountstate/logs/harness.log
+21daaa1cb33d6c08700e2455c8f762c52e38f63aaac54fcab5d1b15e4038b747  /tmp/clone-harness.log
+$ bash evidence/2026-12-27-accountstate/scripts/verify-upstream-pin.sh /path/to/pinned/upstream
+PIN_COMMIT 0085a1ff885d6a446369cf73a4430f75af22be55
+PIN PASS
+$ cd evidence/2026-12-27-accountstate && sha256sum -c MANIFEST.sha256
+REPORT.md: OK
+INDEX.md: OK
+harness/model.py: OK
+logs/harness.json: OK
+logs/harness.log: OK
+scripts/verify-upstream-pin.sh: OK
+clean-clone-transcript.txt: OK
+$ cp -r evidence/2026-12-27-accountstate /tmp/tampered && echo tamper >> /tmp/tampered/REPORT.md
+$ cd /tmp/tampered && sha256sum -c MANIFEST.sha256; echo exit=$?
+REPORT.md: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+exit=1
